@@ -76,7 +76,7 @@ body { margin: 0 !important; background: #f8fafc !important; }
   padding-bottom: var(--dp-bottom-h);
 }
 #dp-app::before {
-  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none;
   background:
     radial-gradient(circle at 10% 8%, var(--dp-season-glow), transparent 40%),
     radial-gradient(circle at 90% 92%, var(--dp-season-glow), transparent 40%);
@@ -288,7 +288,7 @@ a.dp-kpi-card:active { transform: scale(0.97); }
 }
 .dp-input--readonly { background: var(--dp-surface-2); color: var(--dp-text-2); cursor: not-allowed; }
 .dp-uppercase { text-transform: uppercase; }
-.dp-select { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='%2394a3b8'><path d='M5 8l5 5 5-5z'/></svg>"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 34px; }
+.dp-select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='%2394a3b8'><path d='M5 8l5 5 5-5z'/></svg>"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 34px; }
 
 .dp-search-wrap { position: relative; margin-bottom: 1rem; }
 .dp-search-wrap i { position: absolute; top: 50%; left: 1rem; transform: translateY(-50%); color: var(--dp-text-3); }
@@ -314,7 +314,7 @@ a.dp-kpi-card:active { transform: scale(0.97); }
 .dp-pick-sub { font-size: 0.75rem; color: var(--dp-text-3); }
 .dp-pick-btn.is-active { border-color: var(--dp-season-1); box-shadow: 0 0 0 3px var(--dp-season-glow); }
 .dp-pick-btn.is-active .dp-pick-dot { border-color: var(--dp-season-1); }
-.dp-pick-btn.is-active .dp-pick-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--dp-season-1); }
+.dp-pick-btn.is-active .dp-pick-dot::after { content: ""; position: absolute; top: 3px; right: 3px; bottom: 3px; left: 3px; border-radius: 50%; background: var(--dp-season-1); }
 
 /* ── Combobox (chọn điểm bán gọn) ── */
 .dp-combo { position: relative; }
@@ -429,7 +429,7 @@ a.dp-kpi-card:active { transform: scale(0.97); }
 .dp-detail-photo img { cursor: zoom-in; }
 
 /* ── Lightbox xem ảnh to ── */
-.dp-lightbox { position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, 0.92);
+.dp-lightbox { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10001; background: rgba(0, 0, 0, 0.92);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; cursor: zoom-out; }
 .dp-lightbox[hidden] { display: none; }
 .dp-lightbox img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; }
@@ -490,7 +490,7 @@ a.dp-kpi-card:active { transform: scale(0.97); }
 @keyframes dpToastOut { to { opacity: 0; transform: translateX(100%); } }
 
 /* ── Modal (season picker) ── */
-.dp-modal-mount { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+.dp-modal-mount { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15, 23, 42, 0.5);
   backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 9999;
   display: none; align-items: flex-end; justify-content: center; }
 .dp-modal-mount.dp-show { display: flex; }
@@ -505,13 +505,13 @@ a.dp-kpi-card:active { transform: scale(0.97); }
 .dp-season-opt span { font-size: 1.8rem; }
 
 /* ── Hướng dẫn sử dụng (slideshow) ── */
-.dp-guide { position: fixed; inset: 0; z-index: 10002; background: rgba(15, 23, 42, 0.6);
+.dp-guide { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10002; background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   display: flex; align-items: flex-end; justify-content: center; padding: 1rem; }
 .dp-guide-card { position: relative; background: var(--dp-surface); border-radius: var(--dp-radius-xl);
-  width: 100%; max-width: 440px; padding: 1.5rem 1.25rem 1.25rem; box-shadow: var(--dp-shadow-lg);
+  width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; padding: 1.5rem 1.25rem 1.25rem; box-shadow: var(--dp-shadow-lg);
   animation: dpModalUp 0.28s ease; }
-.dp-guide-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 34px; height: 34px; border: none;
+.dp-guide-close { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; width: 34px; height: 34px; border: none;
   border-radius: 50%; background: var(--dp-surface-2); color: var(--dp-text-2); cursor: pointer; font-size: 0.95rem;
   display: flex; align-items: center; justify-content: center; }
 .dp-guide-close:active { transform: scale(0.94); }
@@ -529,6 +529,7 @@ a.dp-kpi-card:active { transform: scale(0.97); }
 .dp-guide-actions { display: flex; gap: 0.6rem; }
 .dp-guide-actions > * { flex: 1; }
 @media (min-width: 768px) { .dp-guide { align-items: center; } }
+@media (max-height: 500px) { .dp-guide-illus { height: 120px; } }   /* iPhone SE đời đầu: cả bảng vừa một màn hình */
 
 /* ── Quản lý NPP (chủ NPP — doc/08 §8): lọc, chọn nhiều, thanh hàng loạt, sheet, lịch sử NV ── */
 .dp-btn-outline:disabled, .dp-btn-danger:disabled { opacity: 0.55; cursor: default; }
@@ -762,7 +763,7 @@ body.dp-sheet-open { overflow: hidden; }
 .dp-pay-grid { margin-top: 0; }
 .dp-pay-add { min-height: 44px; }
 .dp-pay-rm { top: 2px; right: 2px; width: 36px; height: 36px; font-size: 0.85rem; }
-.dp-pay-rm::before { content: ""; position: absolute; inset: -6px; }
+.dp-pay-rm::before { content: ""; position: absolute; top: -6px; right: -6px; bottom: -6px; left: -6px; }
 .dp-pay-rm:disabled { opacity: 0.4; cursor: default; }
 
 /* Tab Trả thưởng (Quản lý NPP): thẻ tiến độ Lần 1/2 + chip L1/L2 trên thẻ lượt */
@@ -812,4 +813,85 @@ body.dp-sheet-open { overflow: hidden; }
   .dp-modal-mount { align-items: center; }
   .dp-modal-content { max-width: 520px; border-radius: var(--dp-radius-lg); max-height: 85vh; }
   @keyframes dpModalUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+}
+
+/* ═══ iPhone cũ (chạy từ iOS 13.4) ═══
+   Chữ không ngắt được (mã, đường dẫn dài) phải tự xuống dòng: iOS dưới 15.4 chưa hiểu overflow-wrap: anywhere. */
+@supports not (overflow-wrap: anywhere) {
+  .dp-sheet-pick .dp-pick-name, .dp-sheet-pick .dp-pick-sub, .dp-pay-note,
+  .dp-pay-sheet .dp-sheet-head .dp-modal-title { word-break: break-word; }
+}
+
+/* Lưới ảnh ô vuông: iOS dưới 15 chưa có aspect-ratio. Một ô vuông vô hình nằm chung chỗ với ô ĐẦU, mọi hàng cao bằng nhau
+   (1fr) → ô nào cũng vuông, kể cả nút "Chụp ảnh" đứng một mình một hàng. */
+@supports not (aspect-ratio: 1) {
+  .dp-photo-grid, .dp-visit-grid, .dp-pay-thumbs { grid-auto-rows: 1fr; }
+  .dp-photo-grid::before, .dp-visit-grid::before, .dp-pay-thumbs::before { content: ''; grid-area: 1 / 1; padding-top: 100%; }
+  .dp-photo-grid > :first-child, .dp-visit-grid > :first-child, .dp-pay-thumbs > :first-child { grid-area: 1 / 1; }
+  .dp-photo-cell img, .dp-visit-cell img, .dp-pay-thumb img { position: absolute; top: 0; left: 0; }
+}
+
+/* gap của khung flex chỉ có từ iOS 14.5 (gap của lưới thì có từ lâu); máy đó cũng chưa hiểu margin-inline nên dùng nó để
+   nhận ra. Thêm khung flex mới có gap từ 4px thì thêm lề thay thế ở đây — tests/may_cu_check.py đỏ nếu thiếu. */
+@supports not (margin-inline: 0) {
+  /* hàng ngang */
+  .dp-header-actions > * + *, .dp-bulkbar-top > * + * { margin-left: 0.25rem; }
+  .dp-prog-top > * + *, .dp-status-banner > * + *, .dp-pill-nav > * + *, .dp-npp-toolbar > * + *, .dp-bulkbar-actions > * + *,
+  .dp-sheet-head > * + *, .dp-pay-card-head > * + *, .dp-pay-row-head > * + *, .dp-pay-acts > * + *, .dp-pay-photo-label > * + *,
+  .dp-pay-progress-head > * + * { margin-left: 0.5rem; }
+  .dp-btn-row > * + *, .dp-selected-card > * + *, .dp-info-row > * + *, .dp-reason-bar > * + *, .dp-sheet-foot > * + *,
+  .dp-sheet-list li > * + *, .dp-sheet-rule > * + * { margin-left: 0.6rem; }
+  .dp-pick-btn > * + * { margin-left: 0.7rem; }
+  .dp-list-item > * + * { margin-left: 0.75rem; }
+  .dp-staff-head > * + * { margin-left: 0.85rem; }
+  .dp-view-banner > * + * { margin-left: 1rem; }
+  .dp-gps-chip > * + *, .dp-guide-dots > * + * { margin-left: 6px; }
+  /* nút Quay lại, nút Trước có lúc ẩn: lề đi theo nút */
+  .dp-header-inner > .dp-icon-btn { margin-right: 0.5rem; }
+  .dp-header-inner > .dp-header-actions { margin-left: 0.5rem; }
+  .dp-guide-actions > [data-guide-prev] { margin-right: 0.6rem; }
+  /* biểu tượng đứng cạnh chữ trần (chữ trần không nhận lề được) */
+  .dp-field-hint > i, .dp-owner-chip > i, .dp-pay-chip > i, .dp-pay-lchip > i { margin-right: 4px; }
+  .dp-pay-ok > i { margin-right: 0.35rem; }
+  .dp-tool-btn > i { margin-right: 0.4rem; }
+  .dp-acct-npp > i, .dp-btn-primary > i, .dp-btn-outline > i, .dp-btn-danger > i, .dp-pay-del > i,
+  .dp-status-banner .dp-sb-l > i { margin-right: 0.5rem; }
+  .dp-note > i { margin-right: 0.6rem; }
+  .dp-xl-btn > i { margin-right: 0; }                     /* nút chỉ còn biểu tượng thì nhãn ẩn: lề đi theo nhãn */
+  .dp-xl-btn > .dp-xl-label { margin-left: 0.4rem; }
+  .dp-filter-chip > i:first-child { margin-right: 0.45rem; }
+  .dp-filter-chip > i:last-child { margin-left: 0.45rem; }
+  .dp-alert-link > i:first-child, .dp-alert-link > b { margin-right: 0.6rem; }
+  .dp-alert-link > .dp-chev { padding-left: 0.6rem; }     /* lề trái của nó là auto */
+  .dp-npp .dp-pill > * { margin-left: 0.35rem; }
+  .dp-gap-2 > * { margin-left: 0.5rem; }
+  /* cột */
+  .dp-profile-head > * + *, .dp-npp-side > * + * { margin-top: 4px; }
+  .dp-profile-head > .dp-profile-name { margin-top: calc(0.6rem + 4px); }
+  .dp-pay-side > * + *, .dp-photo-add > * + * { margin-top: 5px; }
+  .dp-field > * + * { margin-top: 0.35rem; }
+  .dp-field > .dp-gps-chip { margin-top: 0.95rem; }
+  .dp-field > .dp-mt { margin-top: 1.1rem; }
+  .dp-season-opt > span { margin-bottom: 0.35rem; }
+  .dp-bulkbar > * + * { margin-top: 0.4rem; }
+  .dp-pick > * + *, .dp-uploader > * + *, .dp-empty > * + *, .dp-toast-mount > * + *, .dp-sheet-stack > * + * { margin-top: 0.5rem; }
+  .dp-list > * + * { margin-top: 0.6rem; }
+  .dp-timeline > * + * { margin-top: 0.9rem; }
+  .dp-lightbox > * + * { margin-top: 1rem; }
+  /* hàng tự xuống dòng */
+  .dp-staff-badges > * { margin-right: 4px; margin-bottom: 4px; }
+  .dp-staff-badges { margin-right: -4px; margin-bottom: -4px; }
+  .dp-part-badges > * { margin-right: 0.35rem; margin-bottom: 0.35rem; }
+  .dp-part-badges { margin-right: -0.35rem; margin-bottom: -0.35rem; }
+  .dp-npp-meta > * { margin-right: 0.6rem; margin-bottom: 0.3rem; }
+  .dp-npp-meta { margin-right: -0.6rem; margin-bottom: -0.3rem; }
+  .dp-prog-meta > * { margin-right: 1rem; margin-bottom: 0.35rem; }
+  .dp-prog-meta { margin-right: -1rem; margin-bottom: -0.35rem; }
+  .dp-actionbar > * { margin-right: 0.5rem; margin-bottom: 0.5rem; }
+  .dp-actionbar { padding-right: 0.35rem; padding-bottom: 0.05rem; }
+  @media (max-width: 767px) {                             /* số đếm một dòng riêng, các nút xuống dòng dưới */
+    .dp-npp-toolbar.is-crowded > .dp-npp-count + * { margin-left: 0; }
+    .dp-npp-toolbar.is-crowded > .dp-npp-count ~ * { margin-top: 0.35rem; }
+  }
+  @media (max-width: 519px) { .dp-npp-tabs-4 > * + * { margin-left: 0; } }         /* 4 pill xếp lưới 2×2 */
 }

@@ -77,8 +77,8 @@ method whitelisted.
   trước), tối đa 5000 dòng.
 
 ## SPA Portal NVBH — `/dp` (frappe-portal-spa)
-www page `salep/www/dp.{py,html}`, asset `salep/public/salep/` → `/assets/salep/salep/`.
-Vanilla JS **no-build**, hash router, view code-split, **import map cache-bust**, CSS prefix `dp-`
+www page `salep/www/dp.{py,html}`, asset `salep/public/salep/` → `/dp-assets/<phiên bản>/` (`salep/asset_renderer.py`).
+Vanilla JS **no-build**, hash router, view code-split, **phiên bản nằm trong đường dẫn**, CSS prefix `dp-`
 (design "Vibrant Professionalism" dịch sang CSS variables, không nạp Tailwind CDN).
 - Routes: `#/` (dashboard) · `#/points` (lượt tham gia + lọc trạng thái) · `#/points/new` (tạo điểm) ·
   `#/programs` · `#/participations/new` (đăng ký + camera + GPS) · `#/participations/:name` (chi tiết + duyệt) ·
@@ -90,7 +90,34 @@ Vanilla JS **no-build**, hash router, view code-split, **import map cache-bust**
 - Sửa lượt theo Allow Edit doc/04 (NVBH: Nháp/Đã duyệt/Từ chối, KHÔNG ở Chờ duyệt); mọi sửa ghi `Version` và hiện ở timeline.
 - Camera: `<input capture="environment">` + `upload_file`; GPS: `navigator.geolocation`.
 - Quyền thật kiểm ở server (whitelisted methods); UI chỉ ẩn nút.
-- Đổi `lib/*` hay `components/*` → THÊM vào import map trong `dp.html`, nếu không sẽ kẹt bản cache cũ.
+- Đổi `lib/*`, `components/*`: không phải khai thêm ở đâu, phiên bản tự đổi theo nội dung (mục dưới).
+
+### Chạy đúng trên iPhone cũ
+- **Trước đây hỏng gì**: `/dp` dựa vào import map để lấy bản mới của `lib/`, `components/`. iPhone dưới iOS 16.4 không hiểu
+  import map: cập nhật xong, máy đó chạy lẫn tệp mới với tệp cũ còn trong bộ nhớ đệm. Dưới iOS 15 thì ô ảnh mất chiều cao
+  (`aspect-ratio`); dưới 14.5 thì hộp thoại không phủ màn hình (`inset`), các ô trong hàng dính liền nhau (`gap` của khung flex).
+- **Giờ thế nào**:
+  - Trang nạp mọi tệp từ `/dp-assets/<phiên bản>/…`, phiên bản là băm nội dung của chính các tệp đó. Import tương đối trong JS
+    tự mang theo, nên cập nhật xong thì **lần mở đầu đã là bản mới** trên mọi máy; giữa hai lần cập nhật không phải tải lại
+    tệp nào.
+  - Hộp thoại viết bằng `top / right / bottom / left`. Khe giữa các ô, ô ảnh vuông, mã dài tự xuống dòng có phần thay thế ở cuối
+    `shell.css` (các khối `@supports not`): chỉ máy cũ mới đọc.
+  - Bảng Hướng dẫn vừa một màn hình trên iPhone SE đời đầu, nút × bấm được cả nút (trước đây chỉ ăn ở phần trên, máy nào cũng vậy).
+  - Máy dưới iOS 13.4 không đọc được mã của portal: trang nói đúng lý do, không bảo tải lại.
+- **Khi viết thêm mã**:
+  - import luôn **tương đối** (`"../lib/dom.js"`), không gắn `?v=`: gắn là một module chạy thành hai bản.
+  - Đừng dời tệp khỏi `salep/public/salep`: tab mở từ trước lần cập nhật còn xin tệp ở `/assets/salep/salep/…`. Leaflet vẫn nằm
+    ở đó vì CSS của nó kéo theo ảnh.
+  - Khung flex mới có `gap`, ô mới có `aspect-ratio` thì thêm phần thay thế ở cuối `shell.css`; `tests/may_cu_check.py` nêu tên
+    chỗ nào còn thiếu.
+- **Kiểm** (không cần bench): đã thử phá 74 kiểu, kiểu nào cũng làm bộ kiểm đỏ.
+  ```bash
+  python3 -B tests/may_cu_check.py    # CSS, JS, import, phiên bản trong đường dẫn (renderer thật)
+  node tests/may_cu_ui.mjs            # trong Chromium: cập nhật rồi mở lại, hộp thoại, ô ảnh, khe giữa các ô
+  ```
+- **Giới hạn**: cần iOS 13.4 trở lên. Chưa thử trên bench thật và iPhone thật.
+- Cập nhật bản này: `bench build --app salep` → `bench restart` (không cần migrate). Trang tự bỏ danh sách hook cũ trong Redis nên
+  không cần `clear-cache`.
 
 ## Cài đặt
 ```bash
@@ -112,7 +139,7 @@ role **Channel Manager** cho QL kênh.
 > **Cập nhật doc/09 (trả thưởng 2 lần) BẮT BUỘC `bench migrate`**: tạo DocType `Display Reward Payout`
 > và chạy patch `v0_0_5.setup_reward_payout` (cấp quyền System Manager / Channel Manager, unique
 > `(participation, payout_round)`). Deploy cả 2 app `salep` + `npp`:
-> `bench --site <site> migrate && bench build && bench restart`, rồi refresh (`SHELL_BUILD` = `dp-pay-r2`).
+> `bench --site <site> migrate && bench build && bench restart`, rồi refresh.
 > Chưa migrate → ghi/xoá trả thưởng báo "Cần cập nhật app salep (bench migrate)…", phần xem coi như chưa trả.
 
 ## Còn lại (làm sau)

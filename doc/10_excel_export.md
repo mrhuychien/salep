@@ -11,8 +11,8 @@ trả thưởng / bàn giao) — §4.
 
 ## 1. Module dùng chung `components/xlsx.js` (mỗi app 1 bản, cùng API)
 
-- nextnpp: `npp/public/npp/components/xlsx.js` (+ import map `npp/www/npp.html`)
-- salep: `salep/public/salep/components/xlsx.js` (+ import map `salep/www/dp.html`)
+- nextnpp: `npp/public/npp/components/xlsx.js`
+- salep: `salep/public/salep/components/xlsx.js`
 
 ```js
 // type: "text" (mặc định) | "int" | "number" | "percent" (0–100 → hiển thị 12,5%) | "date" | "datetime"

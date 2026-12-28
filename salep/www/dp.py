@@ -5,10 +5,11 @@
 import frappe
 
 from salep.api.npp_manage import npp_customer_of
+from salep.asset_renderer import asset_base
 
 # Mốc build của shell /dp — shell.js so với BUILD của nó; lệch → banner tải lại
 # (chống shell cũ bị cache, doc/08 §8). Đổi giá trị này khi đổi route/shell.
-SHELL_BUILD = "dp-pay-r2"
+SHELL_BUILD = "dp-path-r3"
 
 
 def _is_npp(user):
@@ -53,8 +54,6 @@ def get_context(context):
     context.dp_is_npp_owner = 1 if npp_customer else 0
     context.dp_is_npp = 1 if (npp_customer or _is_npp(frappe.session.user)) else 0
     context.shell_build = SHELL_BUILD
-
-    # Cache-bust: now() đã làm sạch ký tự để nhúng vào ?v= và import map.
-    context.asset_version = frappe.utils.now().replace(" ", "T").replace(":", "-")
+    context.asset_base = asset_base()  # mọi tệp giao diện nạp từ /dp-assets/<băm nội dung các tệp>/…
     context.csrf_token = frappe.sessions.get_csrf_token()
     return context

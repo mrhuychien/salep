@@ -12,30 +12,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-{# Import map: remap shared modules → bản có ?v= (ES static import bỏ query khi resolve). #}
-{% set v = asset_version %}
-<script type="importmap">
-{
-  "imports": {
-    "/assets/salep/salep/lib/api.js":         "/assets/salep/salep/lib/api.js?v={{ v }}",
-    "/assets/salep/salep/lib/router.js":      "/assets/salep/salep/lib/router.js?v={{ v }}",
-    "/assets/salep/salep/lib/dom.js":         "/assets/salep/salep/lib/dom.js?v={{ v }}",
-    "/assets/salep/salep/lib/format.js":      "/assets/salep/salep/lib/format.js?v={{ v }}",
-    "/assets/salep/salep/lib/store.js":       "/assets/salep/salep/lib/store.js?v={{ v }}",
-    "/assets/salep/salep/lib/map.js":         "/assets/salep/salep/lib/map.js?v={{ v }}",
-    "/assets/salep/salep/components/nav.js":   "/assets/salep/salep/components/nav.js?v={{ v }}",
-    "/assets/salep/salep/components/toast.js": "/assets/salep/salep/components/toast.js?v={{ v }}",
-    "/assets/salep/salep/components/guide.js": "/assets/salep/salep/components/guide.js?v={{ v }}",
-    "/assets/salep/salep/components/photo-grid.js": "/assets/salep/salep/components/photo-grid.js?v={{ v }}",
-    "/assets/salep/salep/components/sheet.js": "/assets/salep/salep/components/sheet.js?v={{ v }}",
-    "/assets/salep/salep/components/npp-ui.js": "/assets/salep/salep/components/npp-ui.js?v={{ v }}",
-    "/assets/salep/salep/components/payout-sheet.js": "/assets/salep/salep/components/payout-sheet.js?v={{ v }}",
-    "/assets/salep/salep/components/xlsx.js": "/assets/salep/salep/components/xlsx.js?v={{ v }}"
-  }
-}
-</script>
-
-<link rel="stylesheet" href="/assets/salep/salep/shell.css?v={{ asset_version }}">
+{# asset_base = /dp-assets/<phiên bản> (salep/asset_renderer.py). Phiên bản nằm trong đường dẫn nên mọi import tương đối trong JS tự
+   mang theo, không cần ?v= hay import map (iPhone dưới iOS 16.4 không có). Vế sau chỉ dùng lúc vừa kéo mã mới mà chưa khởi
+   động lại: dp.py đang chạy là bản cũ, chưa đưa asset_base. #}
+<link rel="stylesheet" href="{{ asset_base or '/assets/salep/salep' }}/shell.css">
 
 <script>
   window.DP_CONTEXT = {
@@ -50,9 +30,7 @@
     nppCustomer: {{ dp_npp_customer | tojson }},
     isNppOwner:  {{ dp_is_npp_owner }},
     shellBuild:  {{ shell_build | tojson }},
-    assetVersion: {{ asset_version | tojson }},
-    csrfToken:   {{ csrf_token | tojson }},
-    baseUrl:     "/assets/salep/salep"
+    csrfToken:   {{ csrf_token | tojson }}
   };
 </script>
 {% endblock %}
@@ -61,7 +39,7 @@
 <div id="dp-app">
   <div style="padding:5rem 1rem;text-align:center;color:#94a3b8"><i class="fas fa-spinner dp-spin" style="font-size:2rem"></i></div>
 </div>
-<script type="module" src="/assets/salep/salep/shell.js?v={{ asset_version }}"></script>
+<script type="module" src="{{ asset_base or '/assets/salep/salep' }}/shell.js"></script>
 <script>
   // Chống shell cũ (doc/08 §8): shell.js đặt window.DP_APP.build; lệch SHELL_BUILD ở dp.py
   // = trình duyệt/CDN đang giữ shell cũ → banner đỏ, bấm để tải lại với ?r= mới.
@@ -70,18 +48,26 @@
       const expected = {{ shell_build | tojson }};
       const got = window.DP_APP && window.DP_APP.build;
       if (got === expected || document.getElementById("dp-stale-banner")) return;
+      // iPhone dưới iOS 13.4 không đọc được ?. và ?? trong mã của portal: tải lại cũng không mở được, phải nói đúng lý do.
+      let quaCu = false;
+      if (!got) try { new Function("a?.b ?? c"); } catch (e) { quaCu = e instanceof SyntaxError; }
       console.error(`[DP] shell build lệch: trình duyệt chạy ${got || "(bản cũ, không có build)"}, server ${expected}`);
-      const bar = document.createElement("button");
+      const bar = document.createElement(quaCu ? "div" : "button");
       bar.id = "dp-stale-banner";
-      bar.type = "button";
-      bar.textContent = "Trang đang chạy bản cũ do bộ nhớ đệm — bấm để tải lại";
+      bar.textContent = quaCu
+        ? "Máy này quá cũ nên không mở được trang (iPhone cần iOS 13.4 trở lên). Cập nhật phần mềm của máy hoặc dùng máy khác."
+        : "Trang đang chạy bản cũ do bộ nhớ đệm — bấm để tải lại";
       bar.style.cssText =
         "position:fixed;top:0;left:0;right:0;z-index:10050;min-height:48px;padding:10px 16px;border:none;" +
-        "background:#dc2626;color:#fff;font:600 14px/1.4 Inter,-apple-system,sans-serif;cursor:pointer;" +
+        "background:#dc2626;color:#fff;font:600 14px/1.4 Inter,-apple-system,sans-serif;text-align:center;" +
         "box-shadow:0 4px 16px rgba(0,0,0,.25)";
-      bar.addEventListener("click", () => {
-        window.location.href = `/dp?r=${Date.now()}${window.location.hash}`;
-      });
+      if (!quaCu) {
+        bar.type = "button";
+        bar.style.cursor = "pointer";
+        bar.addEventListener("click", () => {
+          window.location.href = `/dp?r=${Date.now()}${window.location.hash}`;
+        });
+      }
       document.body.appendChild(bar);
     }, 3000)
   );

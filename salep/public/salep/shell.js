@@ -1,5 +1,4 @@
 // Điểm vào SPA: render khung, đăng ký route, code-split view theo route.
-import { ctx } from "./lib/store.js";
 import { route, setNotFound, onChange, start, navigate } from "./lib/router.js";
 import { renderChrome, setActiveTab, setChrome, setHeader, viewEl } from "./components/nav.js";
 import { skeleton } from "./lib/dom.js";
@@ -8,28 +7,27 @@ import { toastError } from "./components/toast.js";
 
 // Mốc build shell — PHẢI khớp SHELL_BUILD ở www/dp.py. dp.html so 2 giá trị sau khi tải:
 // lệch = trình duyệt đang chạy shell cũ do cache → banner tải lại (doc/08 §8).
-const BUILD = "dp-pay-r2";
+const BUILD = "dp-path-r3";
 window.DP_APP = { build: BUILD };
 console.log(`[DP] shell build=${BUILD}`);
 
-// Cache-bust view động: mỗi full load đổi ?v= → không kẹt bản cũ.
-const withV = (p) => `${p}?v=${ctx.assetVersion}`;
-
+// Đường dẫn tương đối: tệp nào cũng nằm dưới /dp-assets/<phiên bản>/ của chính shell.js này (salep/asset_renderer.py).
+// Không gắn ?v= vào import: cùng một module mà hai địa chỉ thì chạy thành hai bản, mỗi bản giữ biến riêng.
 const VIEWS = {
-  home: () => import(withV("./views/home.js")),
-  points: () => import(withV("./views/points.js")),
-  pointNew: () => import(withV("./views/point-new.js")),
-  pointDetail: () => import(withV("./views/point-detail.js")),
-  programs: () => import(withV("./views/programs.js")),
-  programDetail: () => import(withV("./views/program-detail.js")),
-  participations: () => import(withV("./views/participations.js")),
-  participationNew: () => import(withV("./views/participation-new.js")),
-  participationDetail: () => import(withV("./views/participation-detail.js")),
-  participationEdit: () => import(withV("./views/participation-edit.js")),
-  profile: () => import(withV("./views/profile.js")),
-  visits: () => import(withV("./views/visits.js")),
-  nppManage: () => import(withV("./views/npp-manage.js")),
-  nppStaff: () => import(withV("./views/npp-staff.js")),
+  home: () => import("./views/home.js"),
+  points: () => import("./views/points.js"),
+  pointNew: () => import("./views/point-new.js"),
+  pointDetail: () => import("./views/point-detail.js"),
+  programs: () => import("./views/programs.js"),
+  programDetail: () => import("./views/program-detail.js"),
+  participations: () => import("./views/participations.js"),
+  participationNew: () => import("./views/participation-new.js"),
+  participationDetail: () => import("./views/participation-detail.js"),
+  participationEdit: () => import("./views/participation-edit.js"),
+  profile: () => import("./views/profile.js"),
+  visits: () => import("./views/visits.js"),
+  nppManage: () => import("./views/npp-manage.js"),
+  nppStaff: () => import("./views/npp-staff.js"),
 };
 
 async function load(key, props = {}) {

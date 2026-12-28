@@ -34,6 +34,12 @@ doc_events = {
 ignore_links_on_delete = ["Display Point Transfer"]
 
 # ---------------------------------------------------------------------------
+# Tệp giao diện của /dp ở /dp-assets/<phiên bản>/…: máy nào cũng nhận bản mới ngay lần mở đầu sau khi cập nhật, kể cả
+# iPhone không hiểu import map (iOS dưới 16.4) — xem salep/asset_renderer.py
+# ---------------------------------------------------------------------------
+page_renderer = ["salep.asset_renderer.SalepAssetRenderer"]
+
+# ---------------------------------------------------------------------------
 # Installation
 # ---------------------------------------------------------------------------
 after_install = "salep.install.after_install"
